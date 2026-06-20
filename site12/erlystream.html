@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erlystream — Films, Séries & Anime</title>
+<style>
+  :root{
+    --bg: #0b0c10;
+    --bg-soft: #131419;
+    --ink: #f1ede4;
+    --ink-dim: #9b9aa3;
+    --accent: #ff4d3d;
+    --accent-soft: rgba(255,77,61,0.14);
+    --line: rgba(255,255,255,0.08);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,Segoe UI,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* ===== Nav ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 5vw;
+    background:linear-gradient(to bottom, rgba(11,12,16,0.95), rgba(11,12,16,0.7));
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-size:26px; font-weight:700; letter-spacing:1px;
+    display:flex; align-items:baseline; gap:2px;
+  }
+  .logo span{color:var(--accent);}
+  nav ul{display:flex; gap:32px; list-style:none; margin:0; padding:0;}
+  nav a{
+    font-size:13px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--ink-dim); transition:color .2s;
+    position:relative;
+  }
+  nav a:hover, nav a:focus-visible{color:var(--ink);}
+  nav a.active{color:var(--ink);}
+  nav a.active::after{
+    content:''; position:absolute; left:0; right:0; bottom:-8px; height:2px; background:var(--accent);
+  }
+  .nav-right{display:flex; align-items:center; gap:18px;}
+  .search-btn{
+    width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--line); background:transparent; color:var(--ink);
+    display:flex;align-items:center;justify-content:center; cursor:pointer;
+  }
+  .login-btn{
+    padding:9px 18px; border-radius:4px; background:var(--accent); color:#100;
+    font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    border:none; cursor:pointer;
+  }
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative; min-height:88vh; display:flex; align-items:flex-end;
+    padding:0 5vw 8vw;
+    background:
+      radial-gradient(ellipse at top right, rgba(255,77,61,0.18), transparent 55%),
+      linear-gradient(180deg, rgba(11,12,16,0.2) 0%, rgba(11,12,16,1) 92%),
+      linear-gradient(115deg, #1c1410 0%, #0b0c10 55%);
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(100deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 90px);
+    opacity:0.6;
+  }
+  .hero-content{position:relative; max-width:680px; animation:rise 1s ease both;}
+  @keyframes rise{from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:translateY(0);}}
+  .hero-eyebrow{
+    font-size:13px; letter-spacing:3px; color:var(--accent); margin-bottom:14px; font-weight:600;
+  }
+  .hero h1{
+    font-size:clamp(42px,7vw,84px); line-height:0.98; margin:0 0 20px;
+  }
+  .hero p{
+    font-size:17px; color:var(--ink-dim); max-width:480px; line-height:1.6; margin-bottom:30px;
+  }
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn-primary{
+    padding:14px 30px; background:var(--ink); color:#0b0c10; border-radius:4px;
+    font-weight:700; font-size:14px; letter-spacing:1px; text-transform:uppercase;
+    display:flex; align-items:center; gap:10px; border:none; cursor:pointer;
+    transition:transform .15s;
+  }
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-secondary{
+    padding:14px 30px; background:rgba(255,255,255,0.06); color:var(--ink);
+    border:1px solid var(--line); border-radius:4px; font-weight:700; font-size:14px;
+    letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:background .15s;
+  }
+  .btn-secondary:hover{background:rgba(255,255,255,0.12);}
+
+  /* ===== Sections ===== */
+  .section{padding:64px 5vw;}
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; margin-bottom:24px;
+  }
+  .section-head h2{font-size:24px; margin:0; display:flex; align-items:center; gap:12px;}
+  .section-head .tag{
+    font-size:11px; padding:3px 9px; border-radius:3px; background:var(--accent-soft);
+    color:var(--accent); letter-spacing:1px; font-weight:700;
+  }
+  .see-all{font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-dim);}
+  .see-all:hover{color:var(--ink);}
+
+  .row{
+    display:flex; gap:16px; overflow-x:auto; padding-bottom:10px; scroll-snap-type:x proximate;
+  }
+  .row::-webkit-scrollbar{height:5px;}
+  .row::-webkit-scrollbar-thumb{background:var(--line); border-radius:10px;}
+
+  .card{
+    flex:0 0 200px; scroll-snap-align:start; cursor:pointer; position:relative;
+  }
+  .poster{
+    height:290px; border-radius:6px; position:relative; overflow:hidden;
+    display:flex; align-items:flex-end; padding:14px;
+    border:1px solid var(--line);
+    transition:transform .25s, box-shadow .25s;
+  }
+  .poster:hover{transform:translateY(-6px) scale(1.02); box-shadow:0 16px 30px rgba(0,0,0,0.5);}
+  .poster .glow{position:absolute; inset:0; opacity:0.85;}
+  .poster .badge{
+    position:absolute; top:10px; left:10px; font-size:10px; font-weight:800;
+    padding:3px 7px; border-radius:3px; letter-spacing:1px; z-index:2;
+  }
+  .badge.new{background:var(--accent); color:#100;}
+  .badge.hd{background:rgba(0,0,0,0.55); color:var(--ink); backdrop-filter:blur(4px);}
+  .poster .title{
+    position:relative; z-index:2; font-weight:800; font-size:15px; line-height:1.25;
+    text-transform:none; font-family:Inter,sans-serif;
+  }
+  .poster .rating{
+    position:absolute; top:10px; right:10px; z-index:2; font-size:11px; font-weight:700;
+    color:#ffd24d; display:flex; align-items:center; gap:3px;
+  }
+  .card-meta{font-size:12px; color:var(--ink-dim); margin-top:8px; display:flex; gap:8px;}
+
+  /* genres */
+  .genre-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px;
+  }
+  .genre-card{
+    height:90px; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:15px; letter-spacing:0.5px; border:1px solid var(--line);
+    cursor:pointer; transition:transform .2s, border-color .2s; text-transform:uppercase;
+  }
+  .genre-card:hover{transform:translateY(-3px); border-color:var(--accent);}
+
+  /* CTA banner */
+  .cta-banner{
+    margin:64px 5vw; padding:60px 5vw; border-radius:10px; text-align:center;
+    background:linear-gradient(135deg, #1a1115, #0b0c10);
+    border:1px solid var(--line); position:relative; overflow:hidden;
+  }
+  .cta-banner::before{
+    content:''; position:absolute; width:500px; height:500px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,77,61,0.25), transparent 70%);
+    top:-200px; right:-100px;
+  }
+  .cta-banner h2{font-size:34px; margin:0 0 12px; position:relative;}
+  .cta-banner p{color:var(--ink-dim); margin-bottom:26px; position:relative;}
+
+  footer{
+    padding:50px 5vw 30px; border-top:1px solid var(--line); color:var(--ink-dim); font-size:13px;
+  }
+  .footer-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px; margin-bottom:30px;}
+  .footer-cols{display:flex; gap:50px; flex-wrap:wrap;}
+  .footer-cols h4{font-size:12px; letter-spacing:1.5px; color:var(--ink); margin-bottom:14px; text-transform:uppercase;}
+  .footer-cols ul{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:9px;}
+  .footer-bottom{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-top:20px; border-top:1px solid var(--line);}
+
+  @media (max-width:760px){
+    nav{display:none;}
+    .hero{min-height:80vh; padding:0 6vw 16vw;}
+    .footer-top{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Erly<span>stream</span></div>
+  <nav>
+    <ul>
+      <li><a href="#" class="active">Accueil</a></li>
+      <li><a href="#films">Films</a></li>
+      <li><a href="#series">Séries</a></li>
+      <li><a href="#anime">Anime</a></li>
+      <li><a href="#genres">Genres</a></li>
+    </ul>
+  </nav>
+  <div class="nav-right">
+    <button class="search-btn" aria-label="Rechercher">🔍</button>
+    <button class="login-btn">Connexion</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">SAISON 4 · EXCLUSIVITÉ ERLYSTREAM</div>
+    <h1>Lame d'Ombre</h1>
+    <p>Dans un Japon parallèle où les esprits errent à ciel ouvert, une chasseuse solitaire doit choisir entre venger son clan ou sauver la ville qui l'a brisée. Nouveaux épisodes chaque vendredi.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">▶ Regarder maintenant</button>
+      <button class="btn-secondary">+ Ma liste</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="films">
+  <div class="section-head">
+    <h2>Films tendance <span class="tag">FILMS</span></h2>
+    <a class="see-all" href="#">Tout voir →</a>
+  </div>
+  <div class="row" id="row-films"></div>
+</section>
+
+<section class="section" id="series">
+  <div class="section-head">
+    <h2>Séries du moment <span class="tag">SÉRIES</span></h2>
+    <a class="see-all" href="#">Tout voir →</a>
+  </div>
+  <div class="row" id="row-series"></div>
+</section>
+
+<section class="section" id="anime">
+  <div class="section-head">
+    <h2>Anime populaires <span class="tag">ANIME</span></h2>
+    <a class="see-all" href="#">Tout voir →</a>
+  </div>
+  <div class="row" id="row-anime"></div>
+</section>
+
+<section class="section" id="genres">
+  <div class="section-head"><h2>Parcourir par genre</h2></div>
+  <div class="genre-grid" id="genre-grid"></div>
+</section>
+
+<div class="cta-banner">
+  <h2>Sans coupure. Sans limite.</h2>
+  <p>Films, séries et anime en VOSTFR/VF, en 4K, sur tous vos écrans. Annulez à tout moment.</p>
+  <button class="btn-primary">Commencer l'essai gratuit</button>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="logo" style="font-size:20px;">Erly<span>stream</span></div>
+    <div class="footer-cols">
+      <div>
+        <h4>Catalogue</h4>
+        <ul><li><a href="#">Films</a></li><li><a href="#">Séries</a></li><li><a href="#">Anime</a></li><li><a href="#">Nouveautés</a></li></ul>
+      </div>
+      <div>
+        <h4>Compte</h4>
+        <ul><li><a href="#">Mon profil</a></li><li><a href="#">Ma liste</a></li><li><a href="#">Abonnement</a></li></ul>
+      </div>
+      <div>
+        <h4>Aide</h4>
+        <ul><li><a href="#">FAQ</a></li><li><a href="#">Contact</a></li><li><a href="#">CGU</a></li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Erlystream. Tous droits réservés.</span>
+    <span>Contenu de démonstration — aucune œuvre réelle n'est diffusée par ce gabarit.</span>
+  </div>
+</footer>
+
+<script>
+const palettes = [
+  ['#3a2b1e','#7a3b2a'], ['#1e2433','#3a4a7a'], ['#2a1e33','#6a2a6a'],
+  ['#1e3328','#2a6a4a'], ['#332a1e','#7a5a2a'], ['#241e33','#4a2a7a'],
+  ['#331e24','#7a2a4a'], ['#1e3333','#2a6a6a']
+];
+function grad(i){
+  const [a,b] = palettes[i % palettes.length];
+  return `linear-gradient(160deg, ${a}, ${b} 70%, #0b0c10)`;
+}
+
+const data = {
+  films: [
+    {t:"Lueur Cendrée", r:8.7, badge:"NEW"},
+    {t:"Le Dernier Convoi", r:7.9},
+    {t:"Marée Noire", r:8.1, badge:"HD"},
+    {t:"Sous la Glace", r:7.4},
+    {t:"Vertige 21", r:8.9, badge:"NEW"},
+    {t:"Frontière Rouge", r:7.6},
+    {t:"Le Silence des Cols", r:8.3, badge:"HD"},
+    {t:"Code Atlas", r:7.8},
+  ],
+  series: [
+    {t:"Quartier Nord", r:8.5, badge:"NEW"},
+    {t:"L'Héritage Royan", r:8.0},
+    {t:"Garde-Côte", r:7.7, badge:"HD"},
+    {t:"Les Veilleurs", r:8.8},
+    {t:"Affaire Classée", r:7.5},
+    {t:"Minuit à Cassel", r:8.2, badge:"NEW"},
+    {t:"Réseau", r:7.9},
+    {t:"Les Hauts Plateaux", r:8.4, badge:"HD"},
+  ],
+  anime: [
+    {t:"Lame d'Ombre", r:9.0, badge:"NEW"},
+    {t:"Cœur de Réacteur", r:8.6},
+    {t:"Académie Yorin", r:8.2, badge:"HD"},
+    {t:"Pluie d'Étoiles", r:8.9},
+    {t:"Les Sept Lunes", r:7.8},
+    {t:"Frère du Néant", r:8.5, badge:"NEW"},
+    {t:"Chrono Garde", r:8.1},
+    {t:"Sakura Code", r:8.7, badge:"HD"},
+  ]
+};
+
+function buildRow(id, items){
+  const row = document.getElementById(id);
+  row.innerHTML = items.map((it,i) => `
+    <div class="card">
+      <div class="poster" style="background:${grad(i)}">
+        <div class="rating">★ ${it.r}</div>
+        ${it.badge ? `<div class="badge ${it.badge==='NEW'?'new':'hd'}">${it.badge}</div>` : ''}
+        <div class="title">${it.t}</div>
+      </div>
+      <div class="card-meta"><span>2026</span><span>·</span><span>${it.r >= 8.5 ? 'Coup de cœur' : 'Recommandé'}</span></div>
+    </div>
+  `).join('');
+}
+buildRow('row-films', data.films);
+buildRow('row-series', data.series);
+buildRow('row-anime', data.anime);
+
+const genres = ["Action","Drame","Comédie","Thriller","Fantastique","Romance","Horreur","Science-Fiction","Shonen","Slice of Life","Documentaire","Crime"];
+document.getElementById('genre-grid').innerHTML = genres.map((g,i)=>`
+  <div class="genre-card" style="background:${grad(i)}">${g}</div>
+`).join('');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+// Schéma de base de données — Erlystream
+// PostgreSQL + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ AUTHENTIFICATION (NextAuth) ============
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String? // hash bcrypt, null si OAuth
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  favorites     Favorite[]
+  watchlist     WatchlistItem[]
+  history       HistoryItem[]
+  reviews       Review[]
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ============ DONNÉES MÉDIA (cache local des données TMDB) ============
+
+enum MediaType {
+  MOVIE
+  TV
+}
+
+// Cache léger des fiches consultées/favorites pour ne pas dépendre
+// uniquement de l'API TMDB en temps réel (perf + résilience)
+model Media {
+  id            String    @id @default(cuid())
+  tmdbId        Int
+  mediaType     MediaType
+  title         String
+  originalTitle String?
+  overview      String?   @db.Text
+  posterPath    String?
+  backdropPath  String?
+  releaseDate   String?
+  voteAverage   Float?
+  runtime       Int?
+  genres        String[] // noms des genres, dénormalisés pour filtrage rapide
+  country       String?
+  cachedAt      DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  favorites  Favorite[]
+  watchlist  WatchlistItem[]
+  history    HistoryItem[]
+  reviews    Review[]
+
+  @@unique([tmdbId, mediaType])
+  @@index([mediaType])
+  @@map("media")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  mediaId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaId])
+  @@map("favorites")
+}
+
+model WatchlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  mediaId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaId])
+  @@map("watchlist_items")
+}
+
+model HistoryItem {
+  id          String   @id @default(cuid())
+  userId      String
+  mediaId     String
+  progress    Float    @default(0) // 0 à 1
+  lastWatched DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaId])
+  @@map("history_items")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  mediaId   String
+  rating    Int // 1 à 10
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaId])
+  @@map("reviews")
+}
